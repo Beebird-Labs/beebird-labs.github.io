@@ -1,5 +1,5 @@
 import {charts,specials,filterKana,normalize,fromRomaji,breakdown,toRomaji,guessName,nameParts} from './kana.js?v=eba0b2aecfe2';
-import {loadLibrary} from './library.js?v=770980b675d5';
+import {loadLibrary} from './library.js?v=012ef79a6b7b';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 let names=[],meta={},mode='known',filter='all',chart='basic',limit=7,selected=null,selectedName='',variantIndex=0,builder='',history=[],toastTimer;
 const labels={en:'English',es:'Spanish',pt_BR:'Brazilian Portuguese'};
