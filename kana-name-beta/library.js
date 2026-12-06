@@ -1,6 +1,7 @@
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './supabase-config.js?v=aa122fda4c54';
 
 const CACHE_NAME = 'kana-name-library';
+const STORAGE_BASE = `${SUPABASE_URL}/storage/v1/object/public/library`;
 
 function assertConfigured() {
   if (SUPABASE_URL.includes('YOUR-PROJECT-REF') || SUPABASE_PUBLISHABLE_KEY.includes('YOUR-PUBLISHABLE-KEY')) {
@@ -12,21 +13,6 @@ function authHeaders() {
   return { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${SUPABASE_PUBLISHABLE_KEY}` };
 }
 
-// A tiny request: one integer from library_version. Each database change bumps it.
-async function fetchVersion(fetchImpl) {
-  const response = await fetchImpl(`${SUPABASE_URL}/rest/v1/library_version?select=version&id=eq.1`, {
-    headers: authHeaders(),
-  });
-  if (!response.ok) throw new Error(`Version request failed: ${response.status}`);
-  const [row] = await response.json();
-  if (!row) throw new Error('Library version is missing.');
-  return String(row.version);
-}
-
-function cacheKey(version) {
-  return `${SUPABASE_URL}/library-cache/${version}`;
-}
-
 async function openCache(cacheStorage) {
   try {
     return cacheStorage ? await cacheStorage.open(CACHE_NAME) : null;
@@ -35,24 +21,27 @@ async function openCache(cacheStorage) {
   }
 }
 
-// Loads the whole name library and returns { names, meta }, the shape the app expects.
-// The library is cached under its version. A cached copy is used only when the database
-// version matches, so stale data is never shown. If the version check or the cache fails,
-// the library is downloaded as usual.
-export async function loadLibrary(fetchImpl = fetch, cacheStorage = globalThis.caches) {
-  assertConfigured();
-  const cache = await openCache(cacheStorage);
+async function sha256Hex(bytes) {
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
 
-  let version = null;
-  try {
-    version = await fetchVersion(fetchImpl);
-  } catch {
-    version = null;
-  }
+async function gunzipToText(bytes) {
+  const stream = new Response(bytes).body.pipeThrough(new DecompressionStream('gzip'));
+  return new Response(stream).text();
+}
 
-  if (cache && version) {
+// Published by scripts/publish_library.mjs: version.json points to an immutable, gzipped file
+// whose SHA-256 is recorded in version.json. Cached copies are keyed by that file name.
+async function loadFromStorage(fetchImpl, cache) {
+  const versionResponse = await fetchImpl(`${STORAGE_BASE}/version.json`);
+  if (!versionResponse.ok) throw new Error(`Version request failed: ${versionResponse.status}`);
+  const { file, sha256 } = await versionResponse.json();
+  const key = `${STORAGE_BASE}/${file}`;
+
+  if (cache) {
     try {
-      const hit = await cache.match(cacheKey(version));
+      const hit = await cache.match(key);
       if (hit) {
         const { names, meta } = await hit.json();
         return { names, meta };
@@ -62,21 +51,17 @@ export async function loadLibrary(fetchImpl = fetch, cacheStorage = globalThis.c
     }
   }
 
-  const response = await fetchImpl(`${SUPABASE_URL}/rest/v1/rpc/library_snapshot`, {
-    method: 'POST',
-    headers: { ...authHeaders(), 'Content-Type': 'application/json' },
-    body: '{}',
-  });
-  if (!response.ok) throw new Error(`Library request failed: ${response.status}`);
-  const { version: snapshotVersion, names, meta } = await response.json();
+  const fileResponse = await fetchImpl(key);
+  if (!fileResponse.ok) throw new Error(`Library file request failed: ${fileResponse.status}`);
+  const bytes = new Uint8Array(await fileResponse.arrayBuffer());
+  if (sha256 && (await sha256Hex(bytes)) !== sha256) throw new Error('Library file failed its checksum.');
+  const text = await gunzipToText(bytes);
+  const { names, meta } = JSON.parse(text);
 
-  if (cache && snapshotVersion != null) {
-    const key = cacheKey(snapshotVersion);
+  if (cache) {
     try {
-      await cache.put(key, new Response(JSON.stringify({ names, meta }), {
-        headers: { 'Content-Type': 'application/json' },
-      }));
-      // Keep only the current version, so old copies do not pile up.
+      await cache.put(key, new Response(text, { headers: { 'Content-Type': 'application/json' } }));
+      // Keep only the current file, so old copies do not pile up.
       for (const request of await cache.keys()) {
         if (request.url !== key) await cache.delete(request);
       }
@@ -84,6 +69,28 @@ export async function loadLibrary(fetchImpl = fetch, cacheStorage = globalThis.c
       // Storage full or unavailable: the library still loads, just without caching.
     }
   }
-
   return { names, meta };
+}
+
+// Fallback when storage cannot be reached: the database snapshot, downloaded each time.
+async function loadFromDatabase(fetchImpl) {
+  const response = await fetchImpl(`${SUPABASE_URL}/rest/v1/rpc/library_snapshot`, {
+    method: 'POST',
+    headers: { ...authHeaders(), 'Content-Type': 'application/json' },
+    body: '{}',
+  });
+  if (!response.ok) throw new Error(`Library request failed: ${response.status}`);
+  const { names, meta } = await response.json();
+  return { names, meta };
+}
+
+// Loads the whole name library and returns { names, meta }, the shape the app expects.
+export async function loadLibrary(fetchImpl = fetch, cacheStorage = globalThis.caches) {
+  assertConfigured();
+  const cache = await openCache(cacheStorage);
+  try {
+    return await loadFromStorage(fetchImpl, cache);
+  } catch {
+    return loadFromDatabase(fetchImpl);
+  }
 }
