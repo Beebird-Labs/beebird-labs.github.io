@@ -1,0 +1,37 @@
+main.admin{max-width:1100px;padding-top:32px}
+.admin h1{font-size:34px;letter-spacing:-1px}
+.admin h2{margin-bottom:14px}
+.field-set{border:0;padding:0;margin:0}
+.field-set legend{padding:0}
+.check-row{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}
+.check-row label,.check-line{display:flex;align-items:center;gap:8px;font-size:14px}
+.check-line{margin:22px 0 12px;line-height:1.5;align-items:flex-start}
+.check-line input{margin-top:3px}
+.variants-title{font-size:16px;margin:26px 0 4px}
+.variant-card{border:1px solid var(--line);border-radius:10px;background:#fff;padding:14px;margin-bottom:10px}
+.variant-card .field-label{margin:0 0 6px;font-size:13px}
+.variant-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 12px}
+.variant-tools{display:flex;gap:6px;justify-content:space-between;align-items:center;margin-bottom:14px}
+.variant-tools .subtle{font-weight:600}
+.form-errors{background:#fcece8;border:1px solid #f6d5cd;color:#a8402f;border-radius:8px;padding:12px 14px 12px 32px;font-size:13px;line-height:1.6;margin:14px 0}
+.form-actions{display:flex;gap:10px;align-items:center;margin-top:16px}
+.outline-button.danger{color:#a8402f;border-color:#f0c3ba}
+main.admin{max-width:760px}
+.admin-choices{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}
+.admin-choice{display:flex;flex-direction:column;gap:8px;text-align:left;padding:22px;background:#fff;border:1px solid var(--line);border-radius:12px;font-size:13px;color:#7a818b;line-height:1.5}
+.admin-choice strong{font-size:18px;font-weight:600;color:#313945}
+.admin-choice:hover{border-color:#dfada4}
+.dirty-banner{background:#fff4e0;border:1px solid #f0d49c;color:#8a5a12;border-radius:10px;padding:14px 16px;font-size:14px;line-height:1.5;margin:16px 0}
+.dirty-banner button{margin-left:6px;font-size:inherit}
+.back-link{margin-bottom:10px;font-size:14px}
+.search-form{margin-top:8px}
+.search-status{font-size:14px;color:#525d6b;margin:14px 0 4px;line-height:1.6}
+.similar{margin:6px 0 10px}
+#name-form{margin-top:26px;padding-top:6px;border-top:1px solid var(--line)}
+#rebuild-dialog{max-width:480px}
+#rebuild-dialog h2{font-size:24px}
+@media(max-width:900px){.admin-choices{grid-template-columns:1fr}.variant-grid{grid-template-columns:1fr}.admin h1{font-size:28px}}
+.variant-wide{grid-column:1/-1}
+.use-project{margin:8px 0 0;font-size:13px}
+.variant-card .input-help{margin:8px 0 0}
+.variant-card input[readonly]{background:#f4f5f8;color:#68707b}

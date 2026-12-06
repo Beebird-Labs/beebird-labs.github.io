@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Library admin — The Katakana Name Project</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="admin.css"><script type="module" src="admin.js"></script></head>
+<body>
+<header class="topbar"><a class="brand" href="./" aria-label="The Katakana Name Project home"><span class="brand-mark" lang="ja">カ</span><span><span class="brand-light">Library</span> admin</span></a><button id="sign-out" class="text-button" hidden>Sign out</button></header>
+<main class="admin">
+
+<section id="signin-panel" hidden>
+  <h1>Admin sign-in</h1>
+  <p class="section-copy">Enter your admin email. We’ll send a one-time sign-in link. Only approved admin accounts can change the library.</p>
+  <form id="signin-form">
+    <label class="field-label" for="signin-email">Email</label>
+    <div class="input-row"><input class="text-input" id="signin-email" type="email" autocomplete="email" required><button class="small-primary" type="submit">Email me a link</button></div>
+  </form>
+  <p id="signin-status" class="input-help" role="status" aria-live="polite"></p>
+</section>
+
+<section id="denied-panel" hidden>
+  <h1>Not an admin</h1>
+  <p class="section-copy">You’re signed in as <b id="denied-email"></b>, but that account isn’t on the admin list.</p>
+</section>
+
+<section id="home-panel" hidden>
+  <p class="input-help">Signed in as <b class="admin-email"></b></p>
+  <h1>Library admin</h1>
+  <div id="dirty-banner" class="dirty-banner" role="status" hidden></div>
+  <div class="admin-choices">
+    <button id="open-maintenance" class="admin-choice"><strong>Name maintenance</strong><span>Search for a name, then edit, delete or add it.</span></button>
+    <button id="open-rebuild" class="admin-choice"><strong>Rebuild database</strong><span>Publish your changes to the live library.</span></button>
+  </div>
+</section>
+
+<section id="maintenance-panel" hidden>
+  <button id="back-home" class="inline-link back-link">← Admin home</button>
+  <h1>Name maintenance</h1>
+  <div id="maintenance-banner" class="dirty-banner" role="status" hidden></div>
+  <form id="search-form" class="search-form">
+    <label class="field-label" for="admin-search">Name</label>
+    <div class="input-row"><input class="text-input" id="admin-search" type="search" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Enter a name, e.g. Jared" required><button class="small-primary" type="submit">Search</button></div>
+  </form>
+  <p id="search-status" class="search-status" role="status" aria-live="polite"></p>
+  <div id="similar" class="similar" hidden><p class="input-help">Similar names (opens in a new tab, so your form here is kept)</p><div id="similar-list" class="results"></div></div>
+
+  <form id="name-form" novalidate hidden>
+    <h2 id="form-title">Add name</h2>
+    <label class="field-label" for="f-name">Name</label>
+    <input class="text-input" id="f-name" maxlength="80" autocomplete="off" required>
+
+    <label class="field-label" for="f-usage">Usage note <span class="subtle">optional, shown under the name</span></label>
+    <input class="text-input" id="f-usage" maxlength="80" autocomplete="off">
+
+    <fieldset class="field-set"><legend class="field-label">Languages <span class="subtle">where this spelling is common</span></legend><div id="f-languages" class="check-row"></div></fieldset>
+
+    <label class="field-label" for="f-origins">Origins <span class="subtle">comma-separated, e.g. German, Polish</span></label>
+    <input class="text-input" id="f-origins" autocomplete="off">
+
+    <label class="field-label" for="f-aliases">Also spelled <span class="subtle">comma-separated</span></label>
+    <input class="text-input" id="f-aliases" autocomplete="off">
+
+    <h3 class="variants-title">Katakana spellings</h3>
+    <p class="input-help">The first spelling is the preferred one. Keep Tuttle first when it exists; add new alternatives after it.</p>
+    <div id="f-variants"></div>
+    <button type="button" id="add-variant" class="outline-button">+ Add spelling</button>
+
+    <label class="check-line"><input type="checkbox" id="f-reviewed"> I reviewed this name’s origin. It is not Japanese-only (shared-origin names are fine).</label>
+
+    <ul id="form-errors" class="form-errors" role="alert" hidden></ul>
+    <div class="form-actions"><button class="primary-button" id="save" type="submit">Save name</button><button type="button" class="outline-button danger" id="delete" hidden>Delete name</button></div>
+    <p id="save-status" class="input-help" role="status" aria-live="polite"></p>
+  </form>
+</section>
+
+</main>
+<dialog id="rebuild-dialog" aria-labelledby="rebuild-title"><h2 id="rebuild-title">Rebuild the database?</h2><p id="rebuild-copy">This publishes every change you have made and replaces the library that visitors see. It can take a few seconds.</p><p id="rebuild-error" class="form-errors" role="alert" hidden></p><div class="form-actions"><button id="rebuild-confirm" class="primary-button">Rebuild now</button><button id="rebuild-cancel" class="outline-button">Cancel</button></div></dialog>
+<div id="toast" class="toast" role="status"></div>
+</body></html>
