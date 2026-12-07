@@ -30,6 +30,12 @@ function saveSession(s) {
 }
 
 function takeSessionFromHash() {
+  const query = new URLSearchParams(location.search);
+  if (query.get('error_description')) {
+    const message = query.get('error_description').replace(/\+/g, ' ');
+    history.replaceState(null, '', location.pathname);
+    return { error: message };
+  }
   const params = new URLSearchParams(location.hash.slice(1));
   if (!params.size) return null;
   history.replaceState(null, '', location.pathname + location.search);
@@ -77,6 +83,11 @@ async function sendLink(email) {
     method: 'POST', headers: baseHeaders, body: JSON.stringify({ email, create_user: false }),
   });
   if (!response.ok) throw await problem(response);
+}
+
+function signInWithGoogle() {
+  const redirect = encodeURIComponent(location.origin + location.pathname);
+  location.assign(`${SUPABASE_URL}/auth/v1/authorize?provider=google&redirect_to=${redirect}`);
 }
 
 async function signOut() {
@@ -425,6 +436,7 @@ $('#f-variants').addEventListener('click', event => {
 $('#name-form').addEventListener('submit', save);
 $('#delete').addEventListener('click', remove);
 $('#sign-out').addEventListener('click', signOut);
+$('#google-signin').addEventListener('click', signInWithGoogle);
 $('#signin-form').addEventListener('submit', async event => {
   event.preventDefault();
   const status = $('#signin-status');
