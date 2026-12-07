@@ -17,20 +17,20 @@ placeResultCard();
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
 function toast(text){$('#toast').textContent=text;$('#toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),3000)}
 function variants(row){return [...new Map(row.variants.map(v=>[v.kana,v])).values()]}
-function otherSpellings(row,name){return [row.name,...(row.aliases||[])].filter(spelling=>normalize(spelling)!==normalize(name)).join(' · ')}
+function otherSpellings(row,name){return [row.name,...(row.aliases||[])].filter(transcription=>normalize(transcription)!==normalize(name)).join(' · ')}
 function enteredSpelling(row,raw){return [row.name,...(row.aliases||[])].some(name=>normalize(name)===normalize(raw))?raw:row.name}
 function choose(row,index=0,interactive=false,name=row.name){if(mode==='known'){selected=row;selectedName=name;variantIndex=index}const v=variants(row)[index];setOutput({name,kana:v.kana,kind:'known',row,variant:v});renderResults();if(interactive&&matchMedia('(max-width:900px)').matches)resultCard.scrollIntoView({behavior:'smooth',block:'start'})}
 function setOutput(value){output=value;if(mode==='guess')guessOutput=value;$('#undo').disabled=history.length===0;$('#selected-name').textContent=value.kind==='known'?value.name||'':'';$('#selected-kana').textContent=value.kana||'…';
  $('#sound-breakdown').replaceChildren(...breakdown(value.kana).map(t=>{const d=el('span','sound-token');d.append(el('b','',t.kana),el('small','',/^(long|pause)$/.test(t.romaji)?`(${t.romaji})`:t.romaji));return d}));
  $('#variants-area').replaceChildren();$('#source-area').replaceChildren();$('#source-area').hidden=value.kind==='build'||!value.kana;
- if(value.composite)renderCompositeDetails(value);else if(value.kind==='known'&&value.row){if(value.row.aliases?.length)$('#variants-area').append(el('div','','Also spelled: '+otherSpellings(value.row,value.name)));const vs=variants(value.row);if(vs.length>1){$('#variants-area').append(el('span','','Published alternatives: '));vs.forEach((v,i)=>{const b=el('button','variant-button'+(v.kana===value.kana?' active':''),v.kana);b.lang='ja';b.setAttribute('aria-pressed',String(v.kana===value.kana));b.onclick=()=>choose(value.row,i,false,value.name);$('#variants-area').append(b)});$('#variants-area').append(el('div','','Alternatives may reflect other languages or pronunciations.'))}
+ if(value.composite)renderCompositeDetails(value);else if(value.kind==='known'&&value.row){if(value.row.aliases?.length)$('#variants-area').append(el('div','','Also transcribed: '+otherSpellings(value.row,value.name)));const vs=variants(value.row);if(vs.length>1){$('#variants-area').append(el('span','','Published alternatives: '));vs.forEach((v,i)=>{const b=el('button','variant-button'+(v.kana===value.kana?' active':''),v.kana);b.lang='ja';b.setAttribute('aria-pressed',String(v.kana===value.kana));b.onclick=()=>choose(value.row,i,false,value.name);$('#variants-area').append(b)});$('#variants-area').append(el('div','','Alternatives may reflect other languages or pronunciations.'))}
  if(value.variant.source==='user')$('#source-area').textContent=value.variant.label;
  else{const a=el('a','',value.variant.label||'Published source');a.href=value.variant.url||'https://www.wikidata.org/';a.target='_blank';a.rel='noopener';$('#source-area').append('Source: ',a);}}
- else $('#source-area').textContent=value.kind==='guess'?'Generated from simple spelling rules; not a verified name spelling.':'';
+ else $('#source-area').textContent=value.kind==='guess'?'Generated from simple transcription rules; not a verified name transcription.':'';
  $('#copy').disabled=!value.kana;$('#print-label-button').disabled=!value.kana;$('#edit-builder').hidden=mode==='build'||!value.kana;
  fitPreview();
 }
-// Multi-part names join each part's kana with a middle dot. Parts found in the library keep their chosen spelling; the rest use simple rules.
+// Multi-part names join each part's kana with a middle dot. Parts found in the library keep their chosen transcription; the rest use simple rules.
 let nameIndex=null;
 function findNamePart(text){
  if(!nameIndex){
@@ -78,11 +78,11 @@ function renderCompositeDetails(value){
  for(const p of c.parts){
   if(!p.row)continue;
   const v=variants(p.row)[p.index],line=el('div','',p.text+': ');
-  if(v.source==='user')line.append(v.label||'Custom spelling');
+  if(v.source==='user')line.append(v.label||'Custom transcription');
   else{const a=el('a','',v.label||'Published source');a.href=v.url||'https://www.wikidata.org/';a.target='_blank';a.rel='noopener';line.append(a)}
   sources.append(line);
  }
- if(c.parts.some(p=>!p.row))sources.append(el('div','','Parts without a library entry are generated from simple spelling rules; they are not verified spellings.'));
+ if(c.parts.some(p=>!p.row))sources.append(el('div','','Parts without a library entry are generated from simple transcription rules; they are not verified transcriptions.'));
 }
 // Keep names on one line and find the largest size that fits the actual font.
 function fitTextLine(line,maximum,heightLimit=Infinity){
@@ -187,7 +187,7 @@ function buildOriginOptions(){
 function renderResults(){if(!names.length)return;const raw=$('#name-search').value.trim(),q=normalize(raw);let pool=names.filter(n=>matchesFilter(n)&&(!q||normalize(n.name).includes(q)||(n.aliases||[]).some(alias=>normalize(alias).includes(q))||n.variants.some(v=>v.kana.includes(q))));
  if(q)pool.sort((a,b)=>(normalize(a.name)===q?-2:normalize(a.name).startsWith(q)?-1:0)-(normalize(b.name)===q?-2:normalize(b.name).startsWith(q)?-1:0)||a.name.localeCompare(b.name));
  else{
-  // Keep the sample stable while choosing spellings or showing more results.
+  // Keep the sample stable while choosing transcriptions or showing more results.
   if(sampleFilter!==filter||!sampledNames.length){
    sampledNames=[...pool];sampleFilter=filter;
    for(let i=sampledNames.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[sampledNames[i],sampledNames[j]]=[sampledNames[j],sampledNames[i]]}
@@ -196,7 +196,7 @@ function renderResults(){if(!names.length)return;const raw=$('#name-search').val
  }
  const {composite,missing}=compositeSearch(raw),count=pool.length+(composite?1:0);
  $('#results-label').textContent=q?`${count.toLocaleString()} MATCH${count===1?'':'ES'}`:'A SAMPLING OF NAMES';
- const container=$('#results');container.replaceChildren();if(composite)container.append(compositeButton(composite));pool.slice(0,limit).forEach(row=>{const active=output.kind==='known'&&output.row===row,name=enteredSpelling(row,raw);const b=el('button','result'+(active?' selected':''));b.setAttribute('aria-pressed',String(active));const left=el('div');left.append(el('div','result-name',name),el('div','result-language',row.usage||(row.languages.length?row.languages.map(l=>labels[l]).join(' · '):(row.origins?.length?row.origins.join(' · ')+' origin':'Expanded dictionary'))));if(row.aliases?.length)left.append(el('div','result-language','Also spelled: '+otherSpellings(row,name)));const right=el('div','result-right');const kana=el('span','result-kana',active?output.kana:variants(row)[0].kana);kana.lang='ja';right.append(kana,el('span','selection-mark',active?'✓':''));b.append(left,right);b.onclick=()=>choose(row,0,true,name);container.append(b)});
+ const container=$('#results');container.replaceChildren();if(composite)container.append(compositeButton(composite));pool.slice(0,limit).forEach(row=>{const active=output.kind==='known'&&output.row===row,name=enteredSpelling(row,raw);const b=el('button','result'+(active?' selected':''));b.setAttribute('aria-pressed',String(active));const left=el('div');left.append(el('div','result-name',name),el('div','result-language',row.usage||(row.languages.length?row.languages.map(l=>labels[l]).join(' · '):(row.origins?.length?row.origins.join(' · ')+' origin':'Expanded dictionary'))));if(row.aliases?.length)left.append(el('div','result-language','Also transcribed: '+otherSpellings(row,name)));const right=el('div','result-right');const kana=el('span','result-kana',active?output.kana:variants(row)[0].kana);kana.lang='ja';right.append(kana,el('span','selection-mark',active?'✓':''));b.append(left,right);b.onclick=()=>choose(row,0,true,name);container.append(b)});
  if(!pool.length&&!composite)container.append(el('div','empty-state',missing.length?`Not found in the library: ${missing.join(', ')}. Try All names, make a best guess, or build the sounds yourself.`:'No documented match in this subset. Try All names, make a best guess, or build the sounds yourself.'));
  $('#load-more').hidden=pool.length<=limit;
 }
@@ -224,14 +224,14 @@ function resetKanaFilter(){
 const specialKeyLabels={'ァ':'small a','ィ':'small i','ゥ':'small u','ェ':'small e','ォ':'small o','ャ':'small ya','ュ':'small yu','ョ':'small yo','ッ':'consonant pause','ー':'long vowel','・':'separator'};
 function keyButton(row){const b=el('button','kana-key'),label=specialKeyLabels[row[1]]||row[0];b.setAttribute('aria-label',`${label}: ${row[1]}`);if(specialKeyLabels[row[1]])b.title=`Type “${row[1]==='・'?'.':row[0]}” and press Add or Enter`;const k=el('b','',row[1]);k.lang='ja';b.append(k,el('small','',label));b.onclick=()=>{if(builder.length>=60){toast('Keep your name under 60 characters.');return}changeBuilder(builder+row[1]);resetKanaFilter();$('#romaji-feedback').textContent='Added. Type to find the next sound, or choose a key below.'};return b}
 function generate(){const raw=$('#guess-name').value.trim(),lang=$('#guess-language').value;if(!raw){toast('Enter your name to begin.');$('#guess-name').focus();return}
- const match=names.find(n=>normalize(n.name)===normalize(raw))||names.find(n=>(n.aliases||[]).some(alias=>normalize(alias)===normalize(raw)));if(match){const vs=variants(match);const jose=normalize(raw)==='jose'?vs.find(v=>v.kana===(lang==='es'?'ホセ':'ジョゼ')):null;const latin=lang!=='en'&&normalize(raw)==='gabriel'?vs.find(v=>v.kana==='ガブリエル'):null;const v=jose||latin||vs[0];setOutput({name:raw,kana:v.kana,kind:'known',row:match,variant:v});toast(v.source==='user'?'Using your custom name spelling.':'Found a published spelling in the name library.');return}
+ const match=names.find(n=>normalize(n.name)===normalize(raw))||names.find(n=>(n.aliases||[]).some(alias=>normalize(alias)===normalize(raw)));if(match){const vs=variants(match);const jose=normalize(raw)==='jose'?vs.find(v=>v.kana===(lang==='es'?'ホセ':'ジョゼ')):null;const latin=lang!=='en'&&normalize(raw)==='gabriel'?vs.find(v=>v.kana==='ガブリエル'):null;const v=jose||latin||vs[0];setOutput({name:raw,kana:v.kana,kind:'known',row:match,variant:v});toast(v.source==='user'?'Using your custom name transcription.':'Found a published transcription in the name library.');return}
  const parts=nameParts(raw);
  if(parts.length>1){
   // Validate the whole name first so unsupported characters get the same message as before.
   const whole=guessName(raw,lang);if(whole.error){toast(whole.error);return}
   const pieces=parts.map(text=>{const row=findNamePart(text);return row?{text,row,index:0}:{text,kana:guessName(text,lang).kana}});
   setOutput(compositeOutput({name:raw,parts:pieces}));
-  toast(pieces.every(p=>p.row)?'Found published spellings for each name part.':'Found published spellings for some name parts. Other parts use simple spelling rules.');
+  toast(pieces.every(p=>p.row)?'Found published transcriptions for each name part.':'Found published transcriptions for some name parts. Other parts use simple transcription rules.');
   return;
  }
  const r=guessName(raw,lang);if(r.error){toast(r.error);return}setOutput({name:raw,kana:r.kana,kind:'guess'});

@@ -12,7 +12,7 @@ export const EVIDENCE_TYPES = [
   ['native-speaker', 'Japanese speaker’s knowledge'],
   ['other', 'Other'],
 ];
-// The "Use Katakana Name" checkbox fills this in as a spelling's source URL.
+// The "Use Katakana Name" checkbox fills this in as a transcription's source URL.
 export const DEFAULT_SOURCE_URL = 'https://beebirdlabs.com/katakana-name';
 export const SOURCES = ['tuttle', 'japanese-with-anime', 'wikidata', 'ut-austin', 'wiktionary', 'jpf', 'kotobank', 'user'];
 
@@ -28,7 +28,7 @@ export function buildPayload(form) {
   const variants = [];
   (form.variants || []).forEach((raw, i) => {
     const row = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, String(v ?? '').trim()]));
-    const label = `Spelling ${i + 1}`;
+    const label = `Transcription ${i + 1}`;
     if (!row.kana) { errors.push(`${label}: enter the katakana.`); return; }
     if (!KANA_RE.test(row.kana)) errors.push(`${label}: use katakana characters only (ァ–ヺ, ー, ・).`);
     if (!row.source) errors.push(`${label}: choose a source.`);
@@ -39,7 +39,7 @@ export function buildPayload(form) {
     if (row.evidence_type && !EVIDENCE_TYPES.some(([code]) => code === row.evidence_type)) errors.push(`${label}: unknown evidence type.`);
     variants.push(out);
   });
-  if (!variants.length) errors.push('Add at least one katakana spelling.');
+  if (!variants.length) errors.push('Add at least one katakana transcription.');
 
   const origins = splitList(form.origins);
   const languages = (form.languages || []).filter(l => LANGUAGES.some(([code]) => code === l));

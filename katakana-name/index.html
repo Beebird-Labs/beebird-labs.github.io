@@ -6,14 +6,14 @@
     <meta name="theme-color" content="#ed5544" />
     <meta
       name="description"
-      content="Find a published katakana spelling of your name, make a best guess, or build it sound by sound with romaji guides."
+      content="Find a published katakana transcription of your name, make a best guess, or build it sound by sound with romaji guides."
     />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="favicon.png" sizes="180x180" type="image/png" />
     <link rel="apple-touch-icon" href="favicon.png" />
     <title>The Katakana Name Project — Every name, in katakana</title>
     <link rel="stylesheet" href="styles.css?v=e76c37448fa4" />
-    <script type="module" src="app.js?v=4f2f4272e755"></script>
+    <script type="module" src="app.js?v=46adae48a36e"></script>
   </head>
   <body>
     <header class="topbar">
@@ -36,7 +36,7 @@
       <nav class="modes" aria-label="Conversion mode">
         <button class="mode active" data-mode="known" aria-pressed="true">
           <span class="mode-icon">▤</span> Known names
-          <span class="mode-caption">Find a published spelling</span></button
+          <span class="mode-caption">Find a published transcription</span></button
         ><button class="mode" data-mode="guess" aria-pressed="false">
           <span class="mode-icon">✧</span> Best guess
           <span class="mode-caption">We’ll build it for you</span></button
@@ -54,7 +54,7 @@
             </div>
             <p class="section-copy">
               Search given names and surnames with documented katakana
-              spellings.
+              transcriptions.
             </p>
             <label class="search-wrap"
               ><svg
@@ -201,7 +201,7 @@
             <div id="kana-chart" class="kana-chart"></div>
             <p id="kana-no-matches" class="empty-state" hidden>
               No matching keys. Try a syllable such as ka or shi. You can also
-              press Add to convert a longer romaji spelling.
+              press Add to convert a longer romaji transcription.
             </p>
             <div id="special-heading" class="special-heading">
               SMALL CHARACTERS & MARKS
@@ -270,7 +270,7 @@
             <div>
               <strong>Good to know</strong>
               <p>
-                Katakana represents sounds, not meanings. More than one spelling
+                Katakana represents sounds, not meanings. More than one transcription
                 can fit a name. The best choice is the one that sounds like you.
               </p>
             </div>
@@ -292,7 +292,7 @@
         ×
       </button>
       <p class="eyebrow">THE NAME LIBRARY</p>
-      <h2>Published spellings.<br />Personal pronunciation.</h2>
+      <h2>Published transcriptions.<br />Personal pronunciation.</h2>
       <p id="about-count"></p>
       <p>
         Known names are drawn from
@@ -324,13 +324,13 @@
           target="_blank"
           rel="noopener"
           >CC0 1.0</a
-        >. Supplementary spellings keep their cited sources and terms.
+        >. Supplementary transcriptions keep their cited sources and terms.
         <a href="#" id="download-library" download>Download the name library</a
         >.
       </p>
       <p>
         Best guess uses dictionary matches when available, then simple
-        language-specific spelling rules. It is not a pronunciation engine.
+        language-specific transcription rules. It is not a pronunciation engine.
         Romaji is a guide to the Japanese reading; it is not an English
         pronunciation transcription.
       </p>

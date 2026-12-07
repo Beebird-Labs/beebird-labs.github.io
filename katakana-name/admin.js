@@ -238,7 +238,7 @@ function variantCard(v = {}) {
   const buttons = document.createElement('div');
   for (const [text, action] of [['↑', 'up'], ['↓', 'down'], ['Remove', 'remove']]) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'outline-button'; b.textContent = text; b.dataset.action = action;
-    b.setAttribute('aria-label', text === '↑' ? 'Move spelling up' : text === '↓' ? 'Move spelling down' : 'Remove spelling');
+    b.setAttribute('aria-label', text === '↑' ? 'Move transcription up' : text === '↓' ? 'Move transcription down' : 'Remove transcription');
     buttons.append(b);
   }
   tools.append(title, buttons);
@@ -266,12 +266,12 @@ function variantCard(v = {}) {
     urlField,
     field('Source id', 'id', { placeholder: 'e.g. Wikidata Q-number' }),
     field('Label', 'label', { placeholder: 'e.g. Tuttle · page 4' }),
-    field('Source spelling', 'name', { placeholder: 'only if different from the name' }),
+    field('Source transcription', 'name', { placeholder: 'only if different from the name' }),
   );
   const evidenceType = field('Evidence type', 'evidence_type', { select: [['', 'None'], ...EVIDENCE_TYPES] });
   evidenceType.className = 'variant-wide';
   grid.append(evidenceType);
-  const note = document.createElement('p'); note.className = 'input-help'; note.textContent = 'How well this spelling is backed up. Not shown on the site, but public in the raw data and meant for the open dataset.';
+  const note = document.createElement('p'); note.className = 'input-help'; note.textContent = 'How well this transcription is backed up. Not shown on the site, but public in the raw data and meant for the open dataset.';
   evidenceType.append(note);
   card.append(tools, grid);
   const select = card.querySelector('select');
@@ -281,7 +281,7 @@ function variantCard(v = {}) {
 
 function renumberVariants() {
   [...$('#f-variants').children].forEach((card, i) => {
-    card.querySelector('.variant-tools .subtle').textContent = i === 0 ? 'Spelling 1 · preferred' : `Spelling ${i + 1}`;
+    card.querySelector('.variant-tools .subtle').textContent = i === 0 ? 'Transcription 1 · preferred' : `Transcription ${i + 1}`;
   });
 }
 
@@ -391,7 +391,7 @@ async function save(event) {
 async function remove() {
   if (editingId == null) return;
   const name = $('#f-name').value;
-  if (!confirm(`Permanently delete “${name}” and all of its spellings? This cannot be undone.`)) return;
+  if (!confirm(`Permanently delete “${name}” and all of its transcriptions? This cannot be undone.`)) return;
   try {
     const response = await authed('/rest/v1/rpc/admin_delete_name', { method: 'POST', body: JSON.stringify({ p_id: editingId }) });
     if (!response.ok) throw await problem(response);
