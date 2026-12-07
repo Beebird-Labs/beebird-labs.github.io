@@ -152,9 +152,26 @@ $('#print-label-button').onclick=()=>{
 };
 $('#label-show-name').onchange=updateLabel;$('#label-show-romaji').onchange=updateLabel;
 $('#close-print').onclick=()=>$('#print-dialog').close();
+// Safari's print preview can look cropped, so explain it once before printing from Safari.
+const isSafari=/Safari\//.test(navigator.userAgent)&&!/Chrome|Chromium|Android/.test(navigator.userAgent);
+function confirmSafariPrintNote(){
+ let hidden=false;try{hidden=localStorage.getItem('hideSafariPrintNote')==='1'}catch{}
+ if(!isSafari||hidden)return Promise.resolve();
+ const note=$('#safari-print-note');
+ // Escape must not dismiss it: the user has to press OK.
+ note.addEventListener('cancel',event=>event.preventDefault());
+ note.showModal();
+ return new Promise(resolve=>{
+  $('#safari-note-ok').onclick=()=>{
+   if($('#safari-note-hide').checked){try{localStorage.setItem('hideSafariPrintNote','1')}catch{}}
+   note.close();resolve();
+  };
+ });
+}
 $('#print-confirm').onclick=async()=>{
  const button=$('#print-confirm');button.disabled=true;
  try{
+  await confirmSafariPrintNote();
   await loadNameFont();updateLabel();window.print();
  }catch{toast('Could not open printing. Please try again.')}finally{button.disabled=false}
 };
