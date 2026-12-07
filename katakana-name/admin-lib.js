@@ -18,7 +18,7 @@ export const SOURCES = ['tuttle', 'japanese-with-anime', 'wikidata', 'ut-austin'
 
 export const splitList = text => [...new Set(String(text || '').split(/[,\n]/).map(s => s.trim()).filter(Boolean))];
 
-// form: { id?, name, usage, languages[], origins (text), aliases (text), reviewed, variants:[{kana,source,name,id,url,label}] }
+// form: { id?, name, usage, languages[], origins (text), aliases (text), variants:[{kana,source,name,id,url,label}] }
 export function buildPayload(form) {
   const errors = [];
   const name = String(form.name || '').trim();
@@ -43,8 +43,7 @@ export function buildPayload(form) {
 
   const origins = splitList(form.origins);
   const languages = (form.languages || []).filter(l => LANGUAGES.some(([code]) => code === l));
-  if (!origins.length && !languages.length) errors.push('Add an origin or a language so the name can be reviewed.');
-  if (!form.reviewed) errors.push('Confirm that you reviewed the name’s origin. Japanese-only names are excluded.');
+  if (!origins.length && !languages.length) errors.push('Add an origin or a language.');
 
   const payload = { name, languages, origins, aliases: splitList(form.aliases), variants };
   if (String(form.usage || '').trim()) payload.usage = form.usage.trim();

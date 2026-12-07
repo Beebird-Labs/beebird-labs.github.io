@@ -312,7 +312,6 @@ function resetForm() {
   editingId = null;
   $('#form-title').textContent = 'Add name';
   $('#f-name').value = $('#f-usage').value = $('#f-origins').value = $('#f-aliases').value = '';
-  $('#f-reviewed').checked = false;
   for (const box of document.querySelectorAll('#f-languages input')) box.checked = false;
   $('#f-variants').replaceChildren(variantCard());
   renumberVariants();
@@ -363,7 +362,6 @@ async function save(event) {
     languages: [...document.querySelectorAll('#f-languages input:checked')].map(b => b.value),
     origins: $('#f-origins').value,
     aliases: $('#f-aliases').value,
-    reviewed: $('#f-reviewed').checked,
     variants: readVariants(),
   });
   setErrors(errors);
@@ -376,7 +374,7 @@ async function save(event) {
     if (!response.ok) throw await problem(response);
     const id = await response.json();
     toast(`Saved ${payload.name}`);
-    $('#save-status').textContent = `Saved, but not published yet. To keep npm test passing, add "${payload.name}" to approvedNames in scripts/inputs/name-policy.json.`;
+    $('#save-status').textContent = `Saved, but not published yet. Use Rebuild database to publish it.`;
     editingId = id;
     $('#form-title').textContent = `Edit ${payload.name}`;
     $('#delete').hidden = false;
