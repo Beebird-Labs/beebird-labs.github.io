@@ -1,4 +1,4 @@
-import {charts,specials,filterKana,normalize,fromRomaji,breakdown,toRomaji,guessName,nameParts} from './kana.js?v=eba0b2aecfe2';
+import {charts,specials,filterKana,normalize,fromRomaji,pronunciationGuide,guessName,nameParts} from './kana.js?v=868d1dafac0e';
 import {loadLibrary} from './library.js?v=012ef79a6b7b';
 import {loadTransliterator} from './transliterate.js?v=b0368966ce2b';
 import {LAUNCH_NAMES} from './launch-names.js';
@@ -21,8 +21,10 @@ function variants(row){return [...new Map(row.variants.map(v=>[v.kana,v])).value
 function otherSpellings(row,name){return [row.name,...(row.aliases||[])].filter(transcription=>normalize(transcription)!==normalize(name)).join(' · ')}
 function enteredSpelling(row,raw){return [row.name,...(row.aliases||[])].some(name=>normalize(name)===normalize(raw))?raw:row.name}
 function choose(row,index=0,interactive=false,name=row.name){if(mode==='known'){selected=row;selectedName=name;variantIndex=index}const v=variants(row)[index];setOutput({name,kana:v.kana,kind:'known',row,variant:v});renderResults();if(interactive&&matchMedia('(max-width:900px)').matches)resultCard.scrollIntoView({behavior:'smooth',block:'start'})}
-function setOutput(value){output=value;if(mode==='guess')guessOutput=value;$('#undo').disabled=history.length===0;$('#selected-name').textContent=value.kind==='known'?value.name||'':'';$('#selected-kana').textContent=value.kana||'…';
- $('#sound-breakdown').replaceChildren(...breakdown(value.kana).map(t=>{const d=el('span','sound-token');d.append(el('b','',t.kana),el('small','',/^(long|pause)$/.test(t.romaji)?`(${t.romaji})`:t.romaji));return d}));
+// Katakana with its phonetic guide (mu = moo, リー = ree (long)) centred under each sound; used by the card and the label.
+// The guide is hidden from screen readers so the card's live region announces only the katakana.
+function syllables(kana){return pronunciationGuide(kana).map(g=>{const s=el('span','syllable'),guide=el('span','syllable-guide',g.guide||'\u00a0');guide.lang='en';guide.setAttribute('aria-hidden','true');s.append(el('span','',g.kana),guide);return s})}
+function setOutput(value){output=value;if(mode==='guess')guessOutput=value;$('#undo').disabled=history.length===0;$('#selected-name').textContent=value.kind==='known'?value.name||'':'';if(value.kana)$('#selected-kana').replaceChildren(...syllables(value.kana));else $('#selected-kana').textContent='…';
  $('#variants-area').replaceChildren();$('#source-area').replaceChildren();$('#source-area').hidden=value.kind==='build'||!value.kana;
  if(value.composite)renderCompositeDetails(value);else if(value.kind==='known'&&value.row){if(value.row.aliases?.length)$('#variants-area').append(el('div','','Also transcribed: '+otherSpellings(value.row,value.name)));const vs=variants(value.row);if(vs.length>1){$('#variants-area').append(el('span','','Published alternatives: '));vs.forEach((v,i)=>{const b=el('button','variant-button'+(v.kana===value.kana?' active':''),v.kana);b.lang='ja';b.setAttribute('aria-pressed',String(v.kana===value.kana));b.onclick=()=>choose(value.row,i,false,value.name);$('#variants-area').append(b)});$('#variants-area').append(el('div','','Alternatives may reflect other languages or pronunciations.'))}
  if(value.variant.source==='user')$('#source-area').textContent=value.variant.label;
@@ -134,7 +136,7 @@ $('#name-font').onchange=async()=>{
 function fitLabel(label){
  const content=label.querySelector('.label-content'),lines=[...content.children].filter(line=>!line.hidden);
  if(!content.clientWidth||!content.clientHeight)return;
- const sizes=[54,7,11];
+ const sizes=[10,54];
  [...content.children].forEach((line,i)=>fitTextLine(line,sizes[i]*96/72));
  const gap=Math.max(0,lines.length-1)*parseFloat(getComputedStyle(content).rowGap);
  // Reserve space for the optional lines, then reduce together only if needed.
@@ -148,10 +150,11 @@ function fitLabel(label){
 function updateLabel(){
  const name=output.kind==='build'?'':output.name;
  for(const label of $$('.thermal-label')){
-  const [kanaLine,nameLine,romajiLine]=label.querySelector('.label-content').children;
+  const [nameLine,kanaLine]=label.querySelector('.label-content').children;
   nameLine.textContent=name;nameLine.hidden=!name||!$('#label-show-name').checked;
-  kanaLine.textContent=output.kana;
-  romajiLine.textContent=toRomaji(output.kana);romajiLine.hidden=!$('#label-show-romaji').checked;
+  // With the guide on, each sound is a column: katakana above, its respelling centred beneath.
+  if($('#label-show-guide').checked)kanaLine.replaceChildren(...syllables(output.kana));
+  else kanaLine.textContent=output.kana;
   fitLabel(label);
  }
 }
@@ -159,7 +162,7 @@ $('#print-label-button').onclick=()=>{
  $('#label-show-name').disabled=output.kind==='build'||!output.name;
  $('#print-dialog').showModal();updateLabel();
 };
-$('#label-show-name').onchange=updateLabel;$('#label-show-romaji').onchange=updateLabel;
+$('#label-show-name').onchange=updateLabel;$('#label-show-guide').onchange=updateLabel;
 $('#close-print').onclick=()=>$('#print-dialog').close();
 // Safari's print preview can look cropped, so explain it once before printing from Safari.
 const isSafari=/Safari\//.test(navigator.userAgent)&&!/Chrome|Chromium|Android/.test(navigator.userAgent);

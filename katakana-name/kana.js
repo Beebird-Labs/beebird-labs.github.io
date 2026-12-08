@@ -57,6 +57,31 @@ export function toRomaji(kana){
  const tokens=breakdown(kana);
  return tokens.map((t,i)=>{if(t.kana==='ー')return '—';if(t.kana==='ッ'){const n=tokens[i+1]?.romaji||'';return /^[bcdfghjklmnpqrstvwxyz]/.test(n)?(n.startsWith('ch')?'t':n[0]):'’'}if(t.kana==='ン'&&/^[aeiouy]/.test(tokens[i+1]?.romaji||''))return "n'";return t.romaji}).join('').replace(/([aeiou])—/g,(_,v)=>({a:'ā',i:'ī',u:'ū',e:'ē',o:'ō'}[v])).replace(/—/g,'-');
 }
+// An English-style respelling for each sound (mu = moo), grouped so that ー and ッ join the sound before them; ー reads as “bah (long)”.
+const vowelSounds={a:'ah',i:'ee',u:'oo',e:'eh',o:'oh'};
+function respell(romaji){
+ if(romaji==='n')return 'n';
+ const m=romaji.match(/^([^aeiou]*)([aeiou])$/);
+ return m?m[1]+vowelSounds[m[2]]:romaji;
+}
+export function pronunciationGuide(kana){
+ const tokens=breakdown(kana),groups=[];
+ tokens.forEach((t,i)=>{
+  const last=groups[groups.length-1];
+  if(t.kana==='・'){groups.push({kana:t.kana,guide:''});return}
+  if(t.kana==='ー'&&last&&(last.vowel||last.long)){last.kana+=t.kana;if(!last.long)last.guide+=' (long)';last.long=true;last.vowel=null;return}
+  if(t.kana==='ッ'){
+   const next=tokens[i+1]?.romaji||'',consonant=/^[bcdfghjklmnpqrstvwxyz]/.test(next)?(next.startsWith('ch')?'t':next.startsWith('sh')?'sh':next[0]):'';
+   // After a long vowel the consonant can't join "bah (long)", so ッ gets its own column.
+   if(last&&last.kana!=='・'&&!last.long){last.kana+=t.kana;last.guide+=consonant;last.vowel=null}
+   else groups.push({kana:t.kana,guide:consonant});
+   return;
+  }
+  const vowel=/[aeiou]$/.test(t.romaji)?t.romaji.slice(-1):null;
+  groups.push({kana:t.kana,guide:t.kana==='ー'?'':respell(t.romaji),vowel});
+ });
+ return groups.map(({kana,guide})=>({kana,guide}));
+}
 // Heuristics for names absent from the library. This does not infer a person's pronunciation.
 export function guessName(input,language='en'){
  const original=input.trim();if(!original)return {kana:'',error:'Enter a name first.'};

@@ -12,8 +12,8 @@
     <link rel="icon" href="favicon.png" sizes="180x180" type="image/png" />
     <link rel="apple-touch-icon" href="favicon.png" />
     <title>The Katakana Name Project — Every name, in katakana</title>
-    <link rel="stylesheet" href="styles.css?v=e76c37448fa4" />
-    <script type="module" src="app.js?v=97d71c05335b"></script>
+    <link rel="stylesheet" href="styles.css?v=f3884ab16a53" />
+    <script type="module" src="app.js?v=a2fd73aca5c5"></script>
   </head>
   <body>
     <header class="topbar">
@@ -217,7 +217,6 @@
                 lang="ja"
                 aria-live="polite"
               ></div>
-              <div id="sound-breakdown" class="sound-breakdown"></div>
             </div>
             <div class="card-bottom">
               <div class="card-actions">
@@ -386,19 +385,18 @@
             <strong>こんにちは</strong><span>私の名前は</span>
           </div>
           <div class="label-content">
-            <div class="label-kana" lang="ja"></div>
             <div class="label-name"></div>
-            <div class="label-romaji"></div>
+            <div class="label-kana" lang="ja"></div>
           </div>
         </div>
       </div>
       <div class="label-options">
         <label
-          ><input id="label-show-name" type="checkbox" checked /> Include
+          ><input id="label-show-name" type="checkbox" /> Include
           original name</label
         ><label
-          ><input id="label-show-romaji" type="checkbox" /> Include
-          romaji</label
+          ><input id="label-show-guide" type="checkbox" checked /> Include
+          pronunciation guide</label
         >
       </div>
       <p id="label-print-help" class="input-help">
@@ -437,9 +435,8 @@
         <strong>こんにちは</strong><span>私の名前は</span>
       </div>
       <div class="label-content">
-        <div class="label-kana" lang="ja"></div>
         <div class="label-name"></div>
-        <div class="label-romaji"></div>
+        <div class="label-kana" lang="ja"></div>
       </div>
     </div>
   </body>
