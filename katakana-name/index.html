@@ -13,7 +13,7 @@
     <link rel="apple-touch-icon" href="favicon.png" />
     <title>The Katakana Name Project — Every name, in katakana</title>
     <link rel="stylesheet" href="styles.css?v=e76c37448fa4" />
-    <script type="module" src="app.js?v=46adae48a36e"></script>
+    <script type="module" src="app.js?v=97d71c05335b"></script>
   </head>
   <body>
     <header class="topbar">
@@ -125,14 +125,7 @@
               spellcheck="false"
               placeholder="e.g. Charlotte or Mary Jane Smith"
               maxlength="80"
-            /><label class="field-label" for="guess-language"
-              >Pronunciation language</label
-            ><select class="text-input" id="guess-language">
-              <option value="en">English</option>
-              <option value="es">Spanish</option>
-              <option value="pt_BR">Brazilian Portuguese</option>
-            </select>
-            <div class="guess-actions">
+            /><div class="guess-actions">
               <button class="primary-button" id="generate">
                 Make a best guess</button
               ><button class="inline-link" id="clear-guess">Clear</button>
@@ -329,8 +322,9 @@
         >.
       </p>
       <p>
-        Best guess uses dictionary matches when available, then simple
-        language-specific transcription rules. It is not a pronunciation engine.
+        Best guess uses dictionary matches when available, then a small model
+        trained on this library’s transcriptions (simple
+        rules if the model cannot load). It is not a pronunciation engine.
         Romaji is a guide to the Japanese reading; it is not an English
         pronunciation transcription.
       </p>

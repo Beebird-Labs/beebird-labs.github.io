@@ -1,5 +1,6 @@
 import {charts,specials,filterKana,normalize,fromRomaji,breakdown,toRomaji,guessName,nameParts} from './kana.js?v=eba0b2aecfe2';
 import {loadLibrary} from './library.js?v=012ef79a6b7b';
+import {loadTransliterator} from './transliterate.js?v=b0368966ce2b';
 import {LAUNCH_NAMES} from './launch-names.js';
 // Step through LAUNCH_NAMES, one per launch. Falls back to the first name if storage is unavailable.
 function nextLaunchName(){try{const i=((parseInt(localStorage.getItem('launch-name-index'),10)||0)+1)%LAUNCH_NAMES.length;localStorage.setItem('launch-name-index',i);return LAUNCH_NAMES[i]}catch{return LAUNCH_NAMES[0]}}
@@ -26,9 +27,17 @@ function setOutput(value){output=value;if(mode==='guess')guessOutput=value;$('#u
  if(value.composite)renderCompositeDetails(value);else if(value.kind==='known'&&value.row){if(value.row.aliases?.length)$('#variants-area').append(el('div','','Also transcribed: '+otherSpellings(value.row,value.name)));const vs=variants(value.row);if(vs.length>1){$('#variants-area').append(el('span','','Published alternatives: '));vs.forEach((v,i)=>{const b=el('button','variant-button'+(v.kana===value.kana?' active':''),v.kana);b.lang='ja';b.setAttribute('aria-pressed',String(v.kana===value.kana));b.onclick=()=>choose(value.row,i,false,value.name);$('#variants-area').append(b)});$('#variants-area').append(el('div','','Alternatives may reflect other languages or pronunciations.'))}
  if(value.variant.source==='user')$('#source-area').textContent=value.variant.label;
  else{const a=el('a','',value.variant.label||'Published source');a.href=value.variant.url||'https://www.wikidata.org/';a.target='_blank';a.rel='noopener';$('#source-area').append('Source: ',a);}}
- else $('#source-area').textContent=value.kind==='guess'?'Generated from simple transcription rules; not a verified name transcription.':'';
+ else{$('#source-area').textContent=value.kind==='guess'?(value.engine==='model'?'Estimated by a small model trained on this library’s documented transcriptions; not a verified name transcription.':'Generated from simple transcription rules; not a verified name transcription.'):'';
+ if(value.kind==='guess'&&value.alternatives?.length){$('#variants-area').append(el('span','','Other guesses: '));for(const k of value.alternatives){const b=el('button','variant-button',k);b.lang='ja';b.onclick=()=>setOutput({...value,kana:k,alternatives:[value.kana,...value.alternatives.filter(a=>a!==k)]});$('#variants-area').append(b)}}}
  $('#copy').disabled=!value.kana;$('#print-label-button').disabled=!value.kana;$('#edit-builder').hidden=mode==='build'||!value.kana;
  fitPreview();
+}
+// Best guess uses the learned model (dist/model/, trained on the library) once it has loaded, and the simple rules until then or if it cannot load.
+let estimator=null;loadTransliterator().then(m=>{estimator=m}).catch(()=>{});
+function estimate(text){
+ const rules=guessName(text);if(rules.error||!estimator)return {kana:rules.kana,alternatives:[],engine:'rules'};
+ try{const found=estimator.transliterate(text,'none',{width:4});if(found.length)return {kana:found[0].kana,alternatives:found.slice(1).map(f=>f.kana),engine:'model'}}catch{}
+ return {kana:rules.kana,alternatives:[],engine:'rules'};
 }
 // Multi-part names join each part's kana with a middle dot. Parts found in the library keep their chosen transcription; the rest use simple rules.
 let nameIndex=null;
@@ -82,7 +91,7 @@ function renderCompositeDetails(value){
   else{const a=el('a','',v.label||'Published source');a.href=v.url||'https://www.wikidata.org/';a.target='_blank';a.rel='noopener';line.append(a)}
   sources.append(line);
  }
- if(c.parts.some(p=>!p.row))sources.append(el('div','','Parts without a library entry are generated from simple transcription rules; they are not verified transcriptions.'));
+ if(c.parts.some(p=>!p.row))sources.append(el('div','','Parts without a library entry are estimated by a small model trained on the library (or by simple rules if it is unavailable); they are not verified transcriptions.'));
 }
 // Keep names on one line and find the largest size that fits the actual font.
 function fitTextLine(line,maximum,heightLimit=Infinity){
@@ -223,18 +232,18 @@ function resetKanaFilter(){
 }
 const specialKeyLabels={'ァ':'small a','ィ':'small i','ゥ':'small u','ェ':'small e','ォ':'small o','ャ':'small ya','ュ':'small yu','ョ':'small yo','ッ':'consonant pause','ー':'long vowel','・':'separator'};
 function keyButton(row){const b=el('button','kana-key'),label=specialKeyLabels[row[1]]||row[0];b.setAttribute('aria-label',`${label}: ${row[1]}`);if(specialKeyLabels[row[1]])b.title=`Type “${row[1]==='・'?'.':row[0]}” and press Add or Enter`;const k=el('b','',row[1]);k.lang='ja';b.append(k,el('small','',label));b.onclick=()=>{if(builder.length>=60){toast('Keep your name under 60 characters.');return}changeBuilder(builder+row[1]);resetKanaFilter();$('#romaji-feedback').textContent='Added. Type to find the next sound, or choose a key below.'};return b}
-function generate(){const raw=$('#guess-name').value.trim(),lang=$('#guess-language').value;if(!raw){toast('Enter your name to begin.');$('#guess-name').focus();return}
- const match=names.find(n=>normalize(n.name)===normalize(raw))||names.find(n=>(n.aliases||[]).some(alias=>normalize(alias)===normalize(raw)));if(match){const vs=variants(match);const jose=normalize(raw)==='jose'?vs.find(v=>v.kana===(lang==='es'?'ホセ':'ジョゼ')):null;const latin=lang!=='en'&&normalize(raw)==='gabriel'?vs.find(v=>v.kana==='ガブリエル'):null;const v=jose||latin||vs[0];setOutput({name:raw,kana:v.kana,kind:'known',row:match,variant:v});toast(v.source==='user'?'Using your custom name transcription.':'Found a published transcription in the name library.');return}
+function generate(){const raw=$('#guess-name').value.trim();if(!raw){toast('Enter your name to begin.');$('#guess-name').focus();return}
+ const match=names.find(n=>normalize(n.name)===normalize(raw))||names.find(n=>(n.aliases||[]).some(alias=>normalize(alias)===normalize(raw)));if(match){const vs=variants(match);const v=vs[0];setOutput({name:raw,kana:v.kana,kind:'known',row:match,variant:v});toast(v.source==='user'?'Using your custom name transcription.':'Found a published transcription in the name library.');return}
  const parts=nameParts(raw);
  if(parts.length>1){
   // Validate the whole name first so unsupported characters get the same message as before.
-  const whole=guessName(raw,lang);if(whole.error){toast(whole.error);return}
-  const pieces=parts.map(text=>{const row=findNamePart(text);return row?{text,row,index:0}:{text,kana:guessName(text,lang).kana}});
+  const whole=guessName(raw);if(whole.error){toast(whole.error);return}
+  const pieces=parts.map(text=>{const row=findNamePart(text);return row?{text,row,index:0}:{text,kana:estimate(text).kana}});
   setOutput(compositeOutput({name:raw,parts:pieces}));
-  toast(pieces.every(p=>p.row)?'Found published transcriptions for each name part.':'Found published transcriptions for some name parts. Other parts use simple transcription rules.');
+  toast(pieces.every(p=>p.row)?'Found published transcriptions for each name part.':'Found published transcriptions for some name parts. Other parts are estimated by a model trained on the library.');
   return;
  }
- const r=guessName(raw,lang);if(r.error){toast(r.error);return}setOutput({name:raw,kana:r.kana,kind:'guess'});
+ const r=guessName(raw);if(r.error){toast(r.error);return}const est=estimate(raw);setOutput({name:raw,kana:est.kana,kind:'guess',engine:est.engine,alternatives:est.alternatives});
 }
 function capitalizeName(text){return text.replace(/(^|[\s\p{Pd}'’])(\p{L})/gu,(_,separator,letter)=>separator+letter.toUpperCase())}
 function capitalizeNameField(input){
