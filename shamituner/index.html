@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>shamiTuner: The Shamisen Tuner · Beebird Labs</title>
+<meta name="description" content="Stop tuning your shamisen with a guitar tuner. shamiTuner is built for the shamisen. Free, no ads, no tracking. Android coming soon.">
+<meta property="og:title" content="shamiTuner: The Shamisen Tuner">
+<meta property="og:description" content="Shamisen tuning on the go. Free, no ads, no tracking.">
+<meta property="og:image" content="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/7e/02/81/7e0281c5-a739-f480-e9b7-fdb26b9b2997/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@500;600&family=Syne:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css?v=2">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<style>
+  .app-hero { display:flex; align-items:center; gap:3rem; padding:120px 2.5rem 3rem; max-width:1100px; margin:0 auto; position:relative; z-index:1; }
+  .app-hero-text { flex:1; }
+  .app-icon { width:120px; height:120px; border-radius:27px; display:block; margin-bottom:1.5rem; box-shadow:0 8px 30px rgba(0,0,0,.5); }
+  .tags { display:flex; flex-wrap:wrap; gap:.6rem; margin-bottom:2rem; }
+  .tags .hero-tag { margin-bottom:0; }
+  .wordmark { display:block; width:min(100%,420px); height:auto; }
+  .app-hero h1 { margin-bottom:1rem; }
+  .shots { display:flex; gap:1.25rem; overflow-x:auto; padding:0 2.5rem 1.5rem; max-width:1100px; margin:0 auto; scroll-snap-type:x proximity; scroll-padding-inline:2.5rem; position:relative; z-index:1; }
+  .shots img { height:420px; width:auto; border-radius:18px; border:1px solid var(--border); flex-shrink:0; scroll-snap-align:start; background:var(--bg-card); }
+  .facts { display:flex; flex-wrap:wrap; gap:.5rem 1.5rem; margin-top:1.5rem; font-size:.75rem; color:var(--text-muted); letter-spacing:.08em; text-transform:uppercase; }
+  @media (max-width:760px) { .app-hero { flex-direction:column; align-items:flex-start; padding:100px 1.25rem 2rem; gap:1rem; } .shots { padding:0 1.25rem 1.5rem; scroll-padding-inline:1.25rem; } .shots img { height:340px; } }
+</style>
+</head>
+<body class="bench-studio">
+
+<!-- NAV -->
+<nav>
+  <a href="/" class="nav-logo">
+    <img class="logo-img" src="/assets/logo-mark.png" alt="" width="40" height="30">
+    <span class="logo-text">Beebird Labs</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="/studio/" aria-current="page"><span class="swatch studio"></span>Studio</a></li>
+    <li><a href="/garage/"><span class="swatch garage"></span>Garage</a></li>
+  </ul>
+  <a href="https://apps.apple.com/us/app/shamituner-the-shamisen-tuner/id6479182889" class="nav-cta" target="_blank" rel="noopener">App Store ↗</a>
+</nav>
+
+<!-- HERO -->
+<header class="app-hero">
+  <div class="app-hero-text">
+    <img class="app-icon" src="/assets/icons/shamituner.png" alt="shamiTuner app icon" width="120" height="120">
+    <div class="tags">
+      <a class="hero-tag" href="https://apps.apple.com/us/app/shamituner-the-shamisen-tuner/id6479182889" target="_blank" rel="noopener" style="text-decoration:none"><span class="dot"></span>iPhone, iPad &amp; Mac · App Store →</a>
+      <a class="hero-tag" href="/shamituner/android/" style="text-decoration:none"><span class="dot"></span>Android coming soon · join the beta →</a>
+    </div>
+    <h1><img class="wordmark" src="/assets/shamituner-wordmark.png" alt="shamiTuner" width="1220" height="221"></h1>
+    <p class="hero-sub">Stop tuning your shamisen with a guitar tuner. shamiTuner is built for the shamisen. Three strings, standard tunings, and real shamisen terminology.</p>
+    <div class="hero-actions">
+      <a href="https://apps.apple.com/us/app/shamituner-the-shamisen-tuner/id6479182889" class="btn-primary" target="_blank" rel="noopener">Download on the App Store →</a>
+      <a href="#features" class="btn-secondary">See features</a>
+    </div>
+    <div class="facts"><span>Free</span><span>No ads</span><span>No data collected</span><span>iOS 18+</span></div>
+  </div>
+</header>
+
+<!-- SCREENSHOTS -->
+<div class="shots" aria-label="App screenshots">
+      <img src="https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/c0/de/81/c0de8132-ab3a-a9a9-844f-1ee0c9040bf9/01-tuner-in-tune.png/640x960bb.jpg" alt="Tuner meter showing a string in tune" width="240" height="360" loading="lazy">
+      <img src="https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/1e/2c/17/1e2c17ba-60aa-a89b-50f8-62b53a5e2fd5/02-automatic-mode.png/640x960bb.jpg" alt="Automatic mode detecting the plucked string" width="240" height="360" loading="lazy">
+      <img src="https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/0c/60/ab/0c60ab90-9b8e-e450-2bda-0332fed04f44/03-finger-positions.png/640x960bb.jpg" alt="Finger position mode" width="240" height="360" loading="lazy">
+      <img src="https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/34/92/38/3492385f-8f59-ea51-b75e-0f4b6722b440/04-tunings.png/640x960bb.jpg" alt="Choosing a tuning and key" width="240" height="360" loading="lazy">
+      <img src="https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/fb/b9/c4/fbb9c4fe-6d49-83a2-e68d-85f69e1adf72/05-custom-tuning.png/640x960bb.jpg" alt="Creating a custom tuning" width="240" height="360" loading="lazy">
+</div>
+
+<!-- FEATURES -->
+<section id="features">
+  <p class="section-label">// features</p>
+  <h2 class="section-title">Made just for the shamisen</h2>
+  <div class="projects-grid">
+    <div class="project-card"><h3>Tune each string</h3><p>Pick ichi no ito (一の糸), ni no ito (二の糸) or san no ito (三の糸), pluck, and watch the needle. The meter glows when you're in tune and tells you which way to turn the peg when you're not. If you're too far away from the note, it tells you what it's actually hearing.</p></div>
+    <div class="project-card"><h3>Automatic mode</h3><p>Turn on Automatic Mode and shamiTuner works out which string you're plucking, so you can tune all three without touching the screen.</p></div>
+    <div class="project-card"><h3>Traditional tunings</h3><p>本調子 (hon choushi), 二上り (ni agari) and 三下り (san sagari).</p></div>
+    <div class="project-card"><h3>Every key</h3><p>Every key from 1 hon (一本) to 12 hon (十二本). The default is 4 hon (四本), C. Adjustable reference pitch, from A4 = 430 to 450 Hz.</p></div>
+    <div class="project-card"><h3>Custom tunings</h3><p>Choose a note for each string, name it and save it.</p></div>
+    <div class="project-card"><h3>Finger positions</h3><p>Finger Position mode walks you up the neck of ichi no ito, one position at a time. Slide your finger until the note matches, mark the spot, and move on to the next. It's an easy way to place tape markers or make your own fujaku strip.</p></div>
+    <div class="project-card"><h3>Private by design</h3><p>Sound from the microphone is analyzed on your device in real time. Nothing is recorded, stored or sent anywhere. No accounts, no ads, no tracking.</p></div>
+  </div>
+</section>
+
+<!-- PRIVACY / CTA -->
+<section id="get" style="padding-top:2rem">
+  <div class="coming-card">
+    <p class="section-label">// get_it</p>
+    <h2 class="section-title">Tune up.</h2>
+    <p>If shamiTuner helps your practice, you can leave an optional tip from Settings to support its development.</p>
+    <a href="https://apps.apple.com/us/app/shamituner-the-shamisen-tuner/id6479182889" class="btn-primary" target="_blank" rel="noopener">Download on the App Store →</a>
+    <p style="margin-top:1.25rem;font-size:.85rem">Android users: shamiTuner is coming soon. <a href="/shamituner/android/" style="color:var(--accent);text-decoration:none">Join the beta →</a></p>
+    <p style="margin-top:1.5rem;font-size:.8rem"><a href="/shamituner/privacy/" style="color:var(--accent);text-decoration:none">Privacy policy</a> · <a href="/support/" style="color:var(--accent);text-decoration:none">Support</a></p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <a href="/" class="footer-brand">
+      <img class="logo-img sm" src="/assets/logo-mark.png" alt="" width="29" height="22">
+      Beebird Labs
+    </a>
+    <ul class="footer-links">
+      <li><a href="/studio/">Studio</a></li>
+      <li><a href="/garage/">Garage</a></li>
+      <li><a href="/support/">Support</a></li>
+      <li><a href="https://github.com/Beebird-Labs" target="_blank" rel="noopener">GitHub</a></li>
+    </ul>
+  </div>
+</footer>
+
+</body>
+</html>

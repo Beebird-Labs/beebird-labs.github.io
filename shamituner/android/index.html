@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>shamiTuner for Android: Join the Beta · Beebird Labs</title>
+<meta name="description" content="shamiTuner is coming to Android. Join the closed beta in three steps: join the Google Group, opt in on Google Play, and install.">
+<meta property="og:title" content="shamiTuner for Android: Join the Beta">
+<meta property="og:description" content="Join the shamiTuner Android closed beta.">
+<meta property="og:image" content="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/7e/02/81/7e0281c5-a739-f480-e9b7-fdb26b9b2997/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@500;600&family=Syne:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css?v=2">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<style>
+  .steps { list-style:none; counter-reset:step; display:grid; gap:1rem; max-width:760px; }
+  .steps li { counter-increment:step; background:var(--bg-card); border:1px solid var(--border); padding:1.5rem 1.5rem 1.5rem 4.5rem; position:relative; }
+  .steps li::before { content:counter(step); position:absolute; left:1.5rem; top:1.4rem; width:2rem; height:2rem; border:1px solid var(--border-accent); border-radius:50%; display:flex; align-items:center; justify-content:center; color:var(--accent); font-size:.85rem; }
+  .steps h3 { font-family:var(--sans); font-size:1.1rem; margin-bottom:.4rem; }
+  .steps p { color:var(--text-muted); font-size:.85rem; margin-bottom:1rem; }
+  .steps p:last-child { margin-bottom:0; }
+  .steps .btn-primary, .steps .btn-secondary { display:inline-block; }
+  .note { max-width:760px; color:var(--text-muted); font-size:.85rem; margin-top:1.5rem; }
+  .note a { color:var(--accent); text-decoration:none; }
+  .app-hero { max-width:1100px; margin:0 auto; padding:120px 2.5rem 2rem; position:relative; z-index:1; }
+  .app-icon { width:96px; height:96px; border-radius:22px; display:block; margin-bottom:1.5rem; box-shadow:0 8px 30px rgba(0,0,0,.5); }
+  .wordmark { display:block; width:min(100%,340px); height:auto; margin-bottom:1rem; }
+  section { max-width:1100px; margin-left:auto; margin-right:auto; }
+  @media (max-width:760px) { .app-hero { padding:100px 1.25rem 1.5rem; } .steps li { padding:1.25rem 1.25rem 1.25rem 3.75rem; } .steps li::before { left:1rem; top:1.2rem; } }
+</style>
+</head>
+<body class="bench-studio">
+
+<!-- NAV -->
+<nav>
+  <a href="/" class="nav-logo">
+    <img class="logo-img" src="/assets/logo-mark.png" alt="" width="40" height="30">
+    <span class="logo-text">Beebird Labs</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="/studio/" aria-current="page"><span class="swatch studio"></span>Studio</a></li>
+    <li><a href="/garage/"><span class="swatch garage"></span>Garage</a></li>
+  </ul>
+  <a href="/shamituner/" class="nav-cta">shamiTuner</a>
+</nav>
+
+<header class="app-hero">
+  <img class="app-icon" src="/assets/icons/shamituner.png" alt="shamiTuner app icon" width="96" height="96">
+  <div class="hero-tag"><span class="dot"></span>Android beta</div>
+  <h1><img class="wordmark" src="/assets/shamituner-wordmark.png" alt="shamiTuner" width="1220" height="221"></h1>
+  <p class="hero-sub">shamiTuner is coming to Android. The closed beta is open now. Follow the three steps below to get it on your phone.</p>
+</header>
+
+<section id="join" style="padding-top:1rem">
+  <p class="section-label">// join_the_beta</p>
+  <h2 class="section-title">Three steps</h2>
+  <ol class="steps">
+    <li>
+      <h3>Join the Google Group</h3>
+      <p>Joining the group is what gives your Google account access to the beta. Use the same Google account that you use on Google Play.</p>
+      <a href="https://groups.google.com/g/shamituner-testers" class="btn-primary" target="_blank" rel="noopener">Join the Google Group →</a>
+    </li>
+    <li>
+      <h3>Become a tester</h3>
+      <p>On your Android phone, open the link below and tap <strong>Become a tester</strong>. If it says the test isn't available, wait a few minutes after joining the group and try again.</p>
+      <a href="https://play.google.com/apps/testing/com.beebirdlabs.shamituner" class="btn-primary" target="_blank" rel="noopener">Open the opt-in link →</a>
+    </li>
+    <li>
+      <h3>Install shamiTuner</h3>
+      <p>After you opt in, the page gives you a link to shamiTuner on Google Play. Tap <strong>Install</strong>. Updates arrive through Google Play like any other app.</p>
+      <a href="https://play.google.com/store/apps/details?id=com.beebirdlabs.shamituner" class="btn-secondary" target="_blank" rel="noopener">Open on Google Play →</a>
+    </li>
+  </ol>
+  <p class="note">Trouble joining, or found a bug? <a href="mailto:chris@beebirdlabs.com?subject=shamiTuner%20Android%20beta">Send an email</a> or visit <a href="/support/">support</a>. On iPhone, iPad or Mac? <a href="/shamituner/">Get shamiTuner from the App Store.</a></p>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <a href="/" class="footer-brand">
+      <img class="logo-img sm" src="/assets/logo-mark.png" alt="" width="29" height="22">
+      Beebird Labs
+    </a>
+    <ul class="footer-links">
+      <li><a href="/studio/">Studio</a></li>
+      <li><a href="/garage/">Garage</a></li>
+      <li><a href="/support/">Support</a></li>
+      <li><a href="https://github.com/Beebird-Labs" target="_blank" rel="noopener">GitHub</a></li>
+    </ul>
+  </div>
+</footer>
+
+</body>
+</html>
